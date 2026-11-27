@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { getRedis } from "./redis-client.js";
+import { getStorage } from "./storage.js";
 import type {
   CartState,
   Category,
@@ -16,7 +16,7 @@ import { K } from "./types.js";
 const SESSION_DAYS = 14;
 
 async function r() {
-  return getRedis();
+  return getStorage();
 }
 
 function slugify(s: string) {

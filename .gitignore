@@ -15,3 +15,5 @@ drizzle/meta
 # Local databases
 *.db
 
+*.db-wal
+*.db-shm

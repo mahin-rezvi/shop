@@ -1,4 +1,4 @@
-import { getRedis } from "./redis-client.js";
+import { withClosedStorage } from "./storage.js";
 import * as store from "./redis-store.js";
 import type { StoredProduct } from "./types.js";
 
@@ -215,12 +215,10 @@ const productDefs: {
 ];
 
 async function main() {
-  await getRedis();
   const existing = await store.exportAll();
-  for (const p of existing.products) await store.deleteProduct(p.id);
-  for (const c of existing.categories) {
-    const r = await store.deleteCategory(c.id);
-    if (!r.ok) console.warn(`Category ${c.id}: ${r.reason}`);
+  if (existing.products.length || existing.categories.length) {
+    console.log("The catalog already contains data. No rows were replaced.");
+    return;
   }
 
   for (const c of catRows) {
@@ -256,7 +254,9 @@ async function main() {
   console.log(`Seeded ${after.products.length} products and ${after.categories.length} categories.`);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(withClosedStorage);
